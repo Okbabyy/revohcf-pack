@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RevoHCF Store</title>
+<meta name="description" content="RevoHCF cosmetic ranks and the Premium Season Pass. Cosmetic only - no pay to win.">
+<meta property="og:title" content="RevoHCF Store">
+<meta property="og:description" content="Cosmetic ranks: chat tags, trails, hats, pets and the Season Pass. No pay to win, ever.">
+<meta property="og:image" content="img/revohcf-hero.webp">
+<meta name="theme-color" content="#ff3a3a">
+<link rel="icon" href="img/revohcf-icon.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120a07; --surface: #1e120c; --surface2: #2a1a12; --line: #3a251a;
+    --text: #fbe9df; --muted: #b9a39a; --primary: #ff7a1a; --secondary: #e11d2a;
+    --red: #ff3a3a; --gold: #ffb000; --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text); font-family: Poppins, system-ui, sans-serif; line-height: 1.5;
+    background-image:
+      radial-gradient(1200px 600px at 80% -10%, rgba(255,58,58,.12), transparent 60%),
+      radial-gradient(900px 500px at 0% 110%, rgba(255,176,0,.07), transparent 60%);
+    min-height: 100vh;
+  }
+  #embers { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  /* notice */
+  .notice { position: relative; z-index: 2; background: linear-gradient(90deg, #3a0d0d, #4a2400); border-bottom: 1px solid #5a2a14;
+    text-align: center; font-size: 14px; padding: 9px 16px; color: #ffd9b0; }
+  .notice b { color: #fff; }
+  .pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-right: 8px;
+    box-shadow: 0 0 0 0 rgba(255,176,0,.7); animation: pulse 1.8s infinite; vertical-align: middle; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(255,176,0,0); } 100% { box-shadow: 0 0 0 0 rgba(255,176,0,0); } }
+
+  /* header */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  header img { height: 46px; display: block; }
+  .hbtns { display: flex; gap: 10px; }
+  .btn { border: 0; cursor: pointer; font: 600 15px Poppins, sans-serif; color: #fff; padding: 11px 18px; border-radius: 8px;
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none; transition: transform .15s, filter .15s, box-shadow .2s; }
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn.primary { background: var(--primary); box-shadow: 0 6px 22px -8px rgba(255,122,26,.7); }
+  .btn.red { background: var(--secondary); }
+  .btn.ghost { background: var(--surface2); }
+  .count { background: #fff; color: var(--secondary); border-radius: 999px; font-size: 12px; min-width: 20px; height: 20px;
+    display: inline-grid; place-items: center; padding: 0 6px; font-weight: 800; }
+
+  /* hero */
+  .hero { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px -40px rgba(255,58,58,.5); }
+  .hero img { width: 100%; display: block; aspect-ratio: 1920/840; object-fit: cover; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 10px; margin: 34px 0 10px; flex-wrap: wrap; }
+  .tab { background: var(--surface); border: 1px solid var(--line); color: var(--text); font: 700 15px Poppins, sans-serif;
+    letter-spacing: .04em; text-transform: uppercase; padding: 10px 18px; border-radius: 8px; cursor: pointer; transition: .2s; }
+  .tab:hover { border-color: var(--primary); }
+  .tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  h2 { font-family: Oswald, sans-serif; font-weight: 700; font-size: 42px; text-align: center; margin: 26px 0 6px; letter-spacing: .01em; }
+  .sub { text-align: center; color: var(--muted); margin-bottom: 26px; }
+
+  /* package grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    transition: transform .25s, box-shadow .25s, border-color .25s; display: flex; flex-direction: column; }
+  .card:hover { transform: translateY(-6px); box-shadow: 0 24px 50px -24px var(--glow, rgba(255,122,26,.6)); border-color: var(--glow, var(--primary)); }
+  .card .img { cursor: pointer; background: #0a0a0f; }
+  .card .img img { width: 100%; display: block; aspect-ratio: 1; object-fit: contain; transition: transform .4s; }
+  .card:hover .img img { transform: scale(1.03); }
+  .card .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .card h3 { font-family: Oswald, sans-serif; font-size: 26px; font-weight: 700; }
+  .price { color: var(--primary); font-weight: 800; font-size: 20px; }
+  .price s { color: var(--muted); font-weight: 500; font-size: 15px; margin-left: 6px; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .actions .btn.primary { flex: 1; justify-content: center; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-left: 8px; vertical-align: middle;
+    background: rgba(255,176,0,.15); color: var(--gold); border: 1px solid rgba(255,176,0,.4); }
+
+  /* compare */
+  .compare { margin-top: 60px; overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 15px; }
+  th, td { padding: 14px 16px; text-align: center; border-bottom: 1px solid var(--line); }
+  th { font-family: Oswald, sans-serif; font-size: 18px; letter-spacing: .03em; }
+  td:first-child, th:first-child { text-align: left; color: var(--muted); }
+  .y { color: #5bff7a; font-weight: 800; } .n { color: #5a4038; }
+
+  /* creator / faq / footer */
+  .panel { margin-top: 26px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; }
+  .faq details { border-top: 1px solid var(--line); padding: 14px 0; }
+  .faq details:first-of-type { border-top: 0; }
+  .faq summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; }
+  .faq summary::after { content: "+"; color: var(--primary); font-weight: 800; }
+  .faq details[open] summary::after { content: "–"; }
+  .faq p { color: var(--muted); margin-top: 8px; }
+  footer { margin: 60px 0 0; padding: 30px 0 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px;
+    display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: center; }
+  footer img { height: 34px; display: block; margin-bottom: 6px; }
+
+  /* modal + basket drawer */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(4px); display: none; z-index: 50;
+    align-items: center; justify-content: center; padding: 20px; }
+  .overlay.open { display: flex; animation: fade .2s; }
+  @keyframes fade { from { opacity: 0; } }
+  .modal { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; max-width: 860px; width: 100%;
+    display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; max-height: 92vh; animation: pop .25s; }
+  @keyframes pop { from { transform: scale(.96); opacity: 0; } }
+  .modal img { width: 100%; height: 100%; object-fit: cover; background: #0a0a0f; }
+  .modal .info { padding: 28px; overflow-y: auto; position: relative; }
+  .modal h3 { font-family: Oswald, sans-serif; font-size: 34px; }
+  .modal ul { list-style: none; margin: 16px 0; display: grid; gap: 8px; }
+  .modal li::before { content: "✔"; color: var(--primary); margin-right: 10px; font-weight: 800; }
+  .modal .fine { color: var(--muted); font-size: 13px; }
+  .x { position: absolute; top: 14px; right: 14px; background: var(--surface2); border: 0; color: var(--text); width: 34px; height: 34px;
+    border-radius: 8px; cursor: pointer; font-size: 18px; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(420px, 100%); background: var(--surface); border-left: 1px solid var(--line);
+    transform: translateX(100%); transition: transform .3s; z-index: 60; display: flex; flex-direction: column; }
+  .drawer.open { transform: none; box-shadow: -30px 0 60px rgba(0,0,0,.5); }
+  .drawer .head { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid var(--line); }
+  .drawer .items { flex: 1; overflow-y: auto; padding: 10px 20px; }
+  .line { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .line img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; }
+  .line .t { flex: 1; } .line .t small { color: var(--muted); display: block; }
+  .rm { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 18px; }
+  .drawer .foot { padding: 20px; border-top: 1px solid var(--line); display: grid; gap: 12px; }
+  .total { display: flex; justify-content: space-between; font-weight: 800; font-size: 18px; }
+  .soon { background: rgba(255,176,0,.1); border: 1px solid rgba(255,176,0,.35); color: #ffd58a; padding: 12px; border-radius: 10px; font-size: 14px; }
+  .empty { color: var(--muted); text-align: center; padding: 40px 0; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(120px); background: var(--surface2); border: 1px solid var(--line);
+    padding: 12px 18px; border-radius: 10px; z-index: 70; transition: transform .3s; font-weight: 600; }
+  .toast.show { transform: translateX(-50%); }
+  @media (max-width: 720px) { .modal { grid-template-columns: 1fr; } .modal img { max-height: 280px; } h2 { font-size: 32px; } header img { height: 36px; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="embers"></canvas>
+<div class="notice"><span class="pulse"></span><b>Store opening soon.</b> Browse every rank now; checkout goes live once our payment provider approves the store.</div>
+
+<div class="wrap">
+  <header>
+    <img src="img/revohcf-logo.webp" alt="RevoHCF">
+    <div class="hbtns">
+      <button class="btn red" id="basketBtn" aria-label="Open basket">🛒 Basket <span class="count" id="count">0</span></button>
+    </div>
+  </header>
+
+  <div class="hero"><img src="img/revohcf-hero.webp" alt="RevoHCF - one life per map, sea monsters, a race for the dragon. Cosmetic ranks only."></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-cat="ranks">Ranks</button>
+    <button class="tab" data-cat="pass">Season Pass</button>
+    <button class="tab" data-cat="compare">Compare</button>
+  </nav>
+
+  <section id="cat-ranks">
+    <h2>Ranks</h2>
+    <p class="sub">Cosmetic ranks: chat tags, name colours, trails, hats and pets. Already ranked? You only pay the difference to upgrade.</p>
+    <div class="grid" id="grid-ranks"></div>
+  </section>
+
+  <section id="cat-pass" hidden>
+    <h2>Season Pass</h2>
+    <p class="sub">Unlock the premium reward row in <b>/pass</b> for this map. Everything you unlock stays yours forever.</p>
+    <div class="grid" id="grid-pass"></div>
+  </section>
+
+  <section id="cat-compare" hidden>
+    <h2>Compare Ranks</h2>
+    <p class="sub">Every rank includes everything below it.</p>
+    <div class="compare"><table id="cmp"></table></div>
+  </section>
+
+  <div class="panel faq">
+    <details open><summary>Is this pay to win?</summary><p><b>No.</b> Ranks never give items, kits, keys, lives, money or stats. Everything is looks only: chat tags, name colours, particle trails, floating hats, pets and a reserved slot.</p></details>
+    <details><summary>How do I get my rank?</summary><p>Once the store is live: pick a rank, enter your exact Minecraft username and check out. Your rank arrives in-game automatically within a minute. Then type <b>/cosmetics</b> to equip your trails, hats and pets.</p></details>
+    <details><summary>Can I upgrade later?</summary><p>Yes. Buy a higher rank and you only pay the difference from the rank you already own.</p></details>
+    <details><summary>What is the Season Pass?</summary><p>A 30-tier pass with a free and a premium track. Premium unlocks season-only trails, hats, pets and chat tags. It lasts one map; Revo includes it every map.</p></details>
+    <details><summary>Where can I see all of this in-game?</summary><p>Type <b>/store</b> on the server for the full rank menu with previews of your chat tag, tab name and join message.</p></details>
+  </div>
+
+  <footer>
+    <div><img src="img/revohcf-logo.webp" alt="RevoHCF">© 2026 RevoHCF</div>
+    <div style="max-width:560px">RevoHCF is not affiliated with or endorsed by Mojang AB or Microsoft. All purchases are cosmetic and give no gameplay advantage. Prices are the same for every player.</div>
+  </footer>
+</div>
+
+<!-- package pop-up -->
+<div class="overlay" id="pkg" role="dialog" aria-modal="true" aria-labelledby="pkgName">
+  <div class="modal">
+    <img id="pkgImg" alt="">
+    <div class="info">
+      <button class="x" data-close aria-label="Close">✕</button>
+      <h3 id="pkgName"></h3>
+      <div class="price" id="pkgPrice"></div>
+      <p style="color:var(--muted);margin-top:6px" id="pkgTag"></p>
+      <ul id="pkgPerks"></ul>
+      <p class="fine" id="pkgFine"></p>
+      <div class="actions"><button class="btn primary" id="pkgAdd">Add to basket</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- basket -->
+<div class="overlay" id="dim"></div>
+<aside class="drawer" id="drawer" aria-label="Basket">
+  <div class="head"><b style="font-size:20px">Your basket</b><button class="x" style="position:static" id="closeBasket" aria-label="Close basket">✕</button></div>
+  <div class="items" id="items"></div>
+  <div class="foot">
+    <div class="total"><span>Total</span><span id="total">$0.00</span></div>
+    <div class="soon">⏳ Checkout opens as soon as the store is approved. Your basket is saved on this device, so come back then!</div>
+    <button class="btn primary" style="justify-content:center" id="checkout">Checkout</button>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const P = [
+  {id:'squire', cat:'ranks', name:'Squire', price:4.99, img:'rank-squire', glow:'rgba(91,255,122,.55)', tag:'Your first step into style.',
+   perks:['[Squire] chat tag and a green name','Green name in the tab list','Reserved slot: join even when the server is full','2 particle trails and 2 chat tags']},
+  {id:'knight', cat:'ranks', name:'Knight', price:9.99, img:'rank-knight', glow:'rgba(79,216,255,.55)', tag:'Stand out in every chat.',
+   perks:['Everything in Squire','[Knight] chat tag and an aqua name','Colour codes in chat (&b, &d, ...)','4 particle trails and 4 chat tags']},
+  {id:'warlord', cat:'ranks', name:'Warlord', price:19.99, img:'rank-warlord', glow:'rgba(255,176,0,.55)', tag:'Arrive like you own the map.',
+   perks:['Everything in Knight','[Warlord] chat tag and a gold name','Custom join message the whole server sees','6 particle trails, including Firewalker and Sakura',"Floating hats: Flower Crown and Jack o' Lantern"]},
+  {id:'overlord', cat:'ranks', name:'Overlord', price:34.99, img:'rank-overlord', glow:'rgba(224,91,255,.55)', tag:'Companions, crowns & starlight.',
+   perks:['Everything in Warlord','[Overlord] chat tag and a purple name','Server-wide chime when you join','9 particle trails, including Soulfire, Stardust and Static','More hats: Golden Crown and Devil Horns','Pets: Buzzy, Slimey and Tear Wisp']},
+  {id:'revo', cat:'ranks', name:'Revo', price:59.99, img:'rank-revo', glow:'rgba(255,58,58,.6)', tag:'The full collection.', best:true,
+   perks:['Everything in Overlord','The red, orange and gold [REVO] chat tag','Exclusive Revo Aura trail, a red and gold helix','All 12 trails, all 6 hats, all 6 pets','Premium Season Pass included every map','"has ARRIVED" join message']},
+  {id:'pass', cat:'pass', name:'Premium Season Pass', price:9.99, img:'season-pass', glow:'rgba(255,176,0,.55)', tag:'Premium rewards every map.',
+   perks:['Unlocks the premium reward row in /pass','Season-only trails, hats and pets','Exclusive season chat tags, including ✦ Champion at tier 30','Everything you unlock stays yours forever'],
+   fine:'Lasts one map, about 30 days. Revo includes it.'}
+];
+const $ = s => document.querySelector(s);
+const usd = v => '$' + v.toFixed(2);
+let basket = JSON.parse(localStorage.getItem('revohcf-basket') || '[]').filter(id => P.some(p => p.id === id));
+
+function card(p) {
+  const el = document.createElement('article');
+  el.className = 'card'; el.style.setProperty('--glow', p.glow);
+  el.innerHTML = `<div class="img" tabindex="0" role="button" aria-label="View ${p.name}"><img loading="lazy" src="img/${p.img}.webp" alt="${p.name}"></div>
+    <div class="body"><h3>${p.name}${p.best ? '<span class="badge">★ Best value</span>' : ''}</h3>
+    <div class="price">${usd(p.price)}</div>
+    <div class="actions"><button class="btn primary">Buy Now</button><button class="btn red" aria-label="Add ${p.name} to basket">🛒</button></div></div>`;
+  el.querySelector('.img').onclick = () => openPkg(p);
+  el.querySelector('.img').onkeydown = e => { if (e.key === 'Enter') openPkg(p); };
+  el.querySelector('.btn.primary').onclick = () => openPkg(p);
+  el.querySelector('.btn.red').onclick = () => add(p);
+  return el;
+}
+P.forEach(p => $('#grid-' + p.cat).appendChild(card(p)));
+
+// compare table
+const rows = [['Price', r => usd(r.price)], ['Chat tag & name colour', () => 1], ['Coloured name in tab', () => 1], ['Reserved slot', () => 1],
+  ['Particle trails', (r,i) => [2,4,6,9,12][i]], ['Colour codes in chat', (r,i) => i >= 1], ['Custom join message', (r,i) => i >= 2],
+  ['Floating hats', (r,i) => i >= 2 ? [0,0,2,4,6][i] : 0], ['Pets', (r,i) => i >= 3 ? [0,0,0,3,6][i] : 0],
+  ['Revo Aura trail', (r,i) => i === 4], ['Premium Season Pass', (r,i) => i === 4]];
+const ranks = P.filter(p => p.cat === 'ranks');
+let html = '<tr><th></th>' + ranks.map(r => `<th>${r.name}</th>`).join('') + '</tr>';
+rows.forEach(([label, f]) => {
+  html += `<tr><td>${label}</td>` + ranks.map((r, i) => {
+    const v = f(r, i);
+    if (typeof v === 'string') return `<td><b>${v}</b></td>`;
+    if (v === true || v === 1) return '<td class="y">✔</td>';
+    if (!v) return '<td class="n">—</td>';
+    return `<td><b>${v}</b></td>`;
+  }).join('') + '</tr>';
+});
+$('#cmp').innerHTML = html;
+
+// tabs
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === t));
+  ['ranks','pass','compare'].forEach(c => $('#cat-' + c).hidden = c !== t.dataset.cat);
+});
+
+// package pop-up
+let current;
+function openPkg(p) {
+  current = p;
+  $('#pkgImg').src = `img/${p.img}.webp`; $('#pkgImg').alt = p.name;
+  $('#pkgName').textContent = p.name; $('#pkgPrice').textContent = usd(p.price); $('#pkgTag').textContent = p.tag;
+  $('#pkgPerks').innerHTML = p.perks.map(x => `<li>${x.replace(/</g,'&lt;')}</li>`).join('');
+  $('#pkgFine').textContent = (p.fine ? p.fine + ' ' : 'Permanent. ') + 'Cosmetic only, no gameplay advantage.';
+  $('#pkg').classList.add('open');
+}
+$('#pkgAdd').onclick = () => { add(current); $('#pkg').classList.remove('open'); };
+$('#pkg').onclick = e => { if (e.target.id === 'pkg' || e.target.dataset.close !== undefined) $('#pkg').classList.remove('open'); };
+
+// basket
+function save() { localStorage.setItem('revohcf-basket', JSON.stringify(basket)); render(); }
+function add(p) {
+  if (!basket.includes(p.id)) basket.push(p.id);
+  save(); toast(`${p.name} added to basket`);
+}
+function render() {
+  $('#count').textContent = basket.length;
+  const items = basket.map(id => P.find(p => p.id === id));
+  $('#items').innerHTML = items.length ? items.map(p => `<div class="line"><img src="img/${p.img}.webp" alt=""><div class="t"><b>${p.name}</b><small>${usd(p.price)}</small></div>
+    <button class="rm" data-id="${p.id}" aria-label="Remove ${p.name}">✕</button></div>`).join('') : '<div class="empty">Your basket is empty.</div>';
+  document.querySelectorAll('.rm').forEach(b => b.onclick = () => { basket = basket.filter(x => x !== b.dataset.id); save(); });
+  $('#total').textContent = usd(items.reduce((s, p) => s + p.price, 0));
+}
+const openBasket = v => { $('#drawer').classList.toggle('open', v); $('#dim').classList.toggle('open', v); };
+$('#basketBtn').onclick = () => openBasket(true);
+$('#closeBasket').onclick = () => openBasket(false);
+$('#dim').onclick = () => openBasket(false);
+$('#checkout').onclick = () => toast('Checkout opens when the store launches - check back soon!');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#pkg').classList.remove('open'); openBasket(false); } });
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 2400); }
+render();
+
+// drifting embers in the background (like the store theme)
+(() => {
+  const c = $('#embers'), x = c.getContext('2d');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let w, h, ps = [];
+  const size = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+  size(); addEventListener('resize', size);
+  for (let i = 0; i < 70; i++) ps.push({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.8 + .6, s: Math.random() * .4 + .15, a: Math.random() * .6 + .2, d: Math.random() * 6.28 });
+  (function loop() {
+    x.clearRect(0, 0, w, h);
+    for (const p of ps) {
+      p.y -= p.s; p.d += .01; p.x += Math.sin(p.d) * .3;
+      if (p.y < -5) { p.y = h + 5; p.x = Math.random() * w; }
+      x.fillStyle = `rgba(255,${120 + (p.r * 40 | 0)},40,${p.a})`; x.fillRect(p.x, p.y, p.r * 2, p.r * 2);
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+</body>
+</html>
