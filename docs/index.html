@@ -233,7 +233,7 @@ const P = [
   {id:'revo', cat:'ranks', name:'Revo', price:59.99, img:'rank-revo', glow:'rgba(255,58,58,.6)', tag:'The full collection.', badge:'★ Best value',
    perks:['Everything in Overlord','The red, orange and gold [REVO] chat tag','Exclusive Revo Aura trail, a red and gold helix','12 trails, 6 hats and 6 pets','Premium Season Pass included every map','"has ARRIVED" join message']},
   {id:'highroller', cat:'ranks', name:'Highroller', price:250, img:'rank-highroller', glow:'rgba(47,232,120,.55)', tag:'The most expensive rank there is.', badge:'★ Top rank',
-   perks:['Everything in Revo','The gold [HIGHROLLER] chat tag and a money-green name','Piggy Bank pet: it has wings and flies along with you','Highroller Hat: a top hat full of cash, with a monocle','Money Trail: cash and coins pile up when you stand still','12 animated capes, including Jackpot 777, Royal Bengal and Riviera Drive','3 animated chat tags: RICH, 777 and ICED','Highest queue priority']},
+   perks:['Everything in Revo','The gold [HIGHROLLER] chat tag and a money-green name','Piggy Bank pet: it has wings and flies along with you','Highroller Hat: a top hat full of cash, with a monocle','Money Trail: cash and coins pile up when you stand still','4 animated Highroller 3D capes','3 animated chat tags: RICH, 777 and ICED','Highest queue priority']},
   {id:'pass', cat:'pass', name:'Premium Season Pass', price:9.99, img:'season-pass', glow:'rgba(255,176,0,.55)', tag:'Premium rewards every map.',
    perks:['Unlocks the premium reward row in /pass','Season-only trails, hats and pets','Exclusive season chat tags, including ✦ Champion at tier 30','Everything you unlock stays yours forever'],
    fine:'Lasts one map, about 30 days. Revo includes it.'}
@@ -262,7 +262,7 @@ const rows = [['Price', r => usd(r.price)], ['Chat tag & name colour', () => 1],
   ['Particle trails', (r,i) => [2,4,6,9,12,13][i]], ['Colour codes in chat', (r,i) => i >= 1], ['Custom join message', (r,i) => i >= 2],
   ['Floating hats', (r,i) => i >= 2 ? [0,0,2,4,6,7][i] : 0], ['Pets', (r,i) => i >= 3 ? [0,0,0,3,6,7][i] : 0],
   ['Revo Aura trail', (r,i) => i >= 4], ['Premium Season Pass', (r,i) => i >= 4],
-  ['Animated capes', (r,i) => i === 5 ? 12 : 0], ['Money Trail & Piggy Bank', (r,i) => i === 5], ['Highest queue priority', (r,i) => i === 5]];
+  ['Animated Highroller 3D capes', (r,i) => i === 5 ? 4 : 0], ['Money Trail & Piggy Bank', (r,i) => i === 5], ['Highest queue priority', (r,i) => i === 5]];
 const ranks = P.filter(p => p.cat === 'ranks');
 let html = '<tr><th></th>' + ranks.map(r => `<th>${r.name}</th>`).join('') + '</tr>';
 rows.forEach(([label, f]) => {
