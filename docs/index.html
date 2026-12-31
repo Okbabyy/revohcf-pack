@@ -111,7 +111,7 @@
   .modal { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; max-width: 860px; width: 100%;
     display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; max-height: 92vh; animation: pop .25s; }
   @keyframes pop { from { transform: scale(.96); opacity: 0; } }
-  .modal img { width: 100%; height: 100%; object-fit: cover; background: #0a0a0f; }
+  .modal img { width: 100%; height: 100%; object-fit: contain; background: #0a0a0f; }
   .modal .info { padding: 28px; overflow-y: auto; position: relative; }
   .modal h3 { font-family: Oswald, sans-serif; font-size: 34px; }
   .modal ul { list-style: none; margin: 16px 0; display: grid; gap: 8px; }
@@ -161,7 +161,7 @@
 
   <section id="cat-ranks">
     <h2>Ranks</h2>
-    <p class="sub">Cosmetic ranks: chat tags, name colours, trails, hats and pets. Already ranked? You only pay the difference to upgrade.</p>
+    <p class="sub">Cosmetic ranks: chat tags, name colours, trails, hats, pets and capes. Already ranked? You only pay the difference to upgrade.</p>
     <div class="grid" id="grid-ranks"></div>
   </section>
 
@@ -178,7 +178,7 @@
   </section>
 
   <div class="panel faq">
-    <details open><summary>Is this pay to win?</summary><p><b>No.</b> Ranks never give items, kits, keys, lives, money or stats. Everything is looks only: chat tags, name colours, particle trails, floating hats, pets and a reserved slot.</p></details>
+    <details open><summary>Is this pay to win?</summary><p><b>No.</b> Ranks never give items, kits, keys, lives, money or stats. Everything is looks only: chat tags, name colours, particle trails, floating hats, pets, capes, a reserved slot and queue priority.</p></details>
     <details><summary>How do I get my rank?</summary><p>Once the store is live: pick a rank, enter your exact Minecraft username and check out. Your rank arrives in-game automatically within a minute. Then type <b>/cosmetics</b> to equip your trails, hats and pets.</p></details>
     <details><summary>Can I upgrade later?</summary><p>Yes. Buy a higher rank and you only pay the difference from the rank you already own.</p></details>
     <details><summary>What is the Season Pass?</summary><p>A 30-tier pass with a free and a premium track. Premium unlocks season-only trails, hats, pets and chat tags. It lasts one map; Revo includes it every map.</p></details>
@@ -230,8 +230,10 @@ const P = [
    perks:['Everything in Knight','[Warlord] chat tag and a gold name','Custom join message the whole server sees','6 particle trails, including Firewalker and Sakura',"Floating hats: Flower Crown and Jack o' Lantern"]},
   {id:'overlord', cat:'ranks', name:'Overlord', price:34.99, img:'rank-overlord', glow:'rgba(224,91,255,.55)', tag:'Companions, crowns & starlight.',
    perks:['Everything in Warlord','[Overlord] chat tag and a purple name','Server-wide chime when you join','9 particle trails, including Soulfire, Stardust and Static','More hats: Golden Crown and Devil Horns','Pets: Buzzy, Slimey and Tear Wisp']},
-  {id:'revo', cat:'ranks', name:'Revo', price:59.99, img:'rank-revo', glow:'rgba(255,58,58,.6)', tag:'The full collection.', best:true,
-   perks:['Everything in Overlord','The red, orange and gold [REVO] chat tag','Exclusive Revo Aura trail, a red and gold helix','All 12 trails, all 6 hats, all 6 pets','Premium Season Pass included every map','"has ARRIVED" join message']},
+  {id:'revo', cat:'ranks', name:'Revo', price:59.99, img:'rank-revo', glow:'rgba(255,58,58,.6)', tag:'The full collection.', badge:'★ Best value',
+   perks:['Everything in Overlord','The red, orange and gold [REVO] chat tag','Exclusive Revo Aura trail, a red and gold helix','12 trails, 6 hats and 6 pets','Premium Season Pass included every map','"has ARRIVED" join message']},
+  {id:'highroller', cat:'ranks', name:'Highroller', price:250, img:'rank-highroller', glow:'rgba(47,232,120,.55)', tag:'The most expensive rank there is.', badge:'★ Top rank',
+   perks:['Everything in Revo','The gold [HIGHROLLER] chat tag and a money-green name','Piggy Bank pet: solid glass, with wings, full of money','Highroller Hat: a top hat full of cash, with a monocle','Money Trail: cash and coins pile up when you stand still','12 animated capes, including Jackpot 777, Royal Bengal and Riviera Drive','3 animated chat tags: RICH, 777 and ICED','Highest queue priority']},
   {id:'pass', cat:'pass', name:'Premium Season Pass', price:9.99, img:'season-pass', glow:'rgba(255,176,0,.55)', tag:'Premium rewards every map.',
    perks:['Unlocks the premium reward row in /pass','Season-only trails, hats and pets','Exclusive season chat tags, including ✦ Champion at tier 30','Everything you unlock stays yours forever'],
    fine:'Lasts one map, about 30 days. Revo includes it.'}
@@ -244,7 +246,7 @@ function card(p) {
   const el = document.createElement('article');
   el.className = 'card'; el.style.setProperty('--glow', p.glow);
   el.innerHTML = `<div class="img" tabindex="0" role="button" aria-label="View ${p.name}"><img loading="lazy" src="img/${p.img}.webp" alt="${p.name}"></div>
-    <div class="body"><h3>${p.name}${p.best ? '<span class="badge">★ Best value</span>' : ''}</h3>
+    <div class="body"><h3>${p.name}${p.badge ? `<span class="badge">${p.badge}</span>` : ''}</h3>
     <div class="price">${usd(p.price)}</div>
     <div class="actions"><button class="btn primary">Buy Now</button><button class="btn red" aria-label="Add ${p.name} to basket">🛒</button></div></div>`;
   el.querySelector('.img').onclick = () => openPkg(p);
@@ -257,9 +259,10 @@ P.forEach(p => $('#grid-' + p.cat).appendChild(card(p)));
 
 // compare table
 const rows = [['Price', r => usd(r.price)], ['Chat tag & name colour', () => 1], ['Coloured name in tab', () => 1], ['Reserved slot', () => 1],
-  ['Particle trails', (r,i) => [2,4,6,9,12][i]], ['Colour codes in chat', (r,i) => i >= 1], ['Custom join message', (r,i) => i >= 2],
-  ['Floating hats', (r,i) => i >= 2 ? [0,0,2,4,6][i] : 0], ['Pets', (r,i) => i >= 3 ? [0,0,0,3,6][i] : 0],
-  ['Revo Aura trail', (r,i) => i === 4], ['Premium Season Pass', (r,i) => i === 4]];
+  ['Particle trails', (r,i) => [2,4,6,9,12,13][i]], ['Colour codes in chat', (r,i) => i >= 1], ['Custom join message', (r,i) => i >= 2],
+  ['Floating hats', (r,i) => i >= 2 ? [0,0,2,4,6,7][i] : 0], ['Pets', (r,i) => i >= 3 ? [0,0,0,3,6,7][i] : 0],
+  ['Revo Aura trail', (r,i) => i >= 4], ['Premium Season Pass', (r,i) => i >= 4],
+  ['Animated capes', (r,i) => i === 5 ? 12 : 0], ['Money Trail & Piggy Bank', (r,i) => i === 5], ['Highest queue priority', (r,i) => i === 5]];
 const ranks = P.filter(p => p.cat === 'ranks');
 let html = '<tr><th></th>' + ranks.map(r => `<th>${r.name}</th>`).join('') + '</tr>';
 rows.forEach(([label, f]) => {
